@@ -79,7 +79,7 @@ export default function HomePage() {
 
       <section className="fit-section section">
         <div className="shell fit-grid">
-          <div className="fit-heading" data-reveal><div className="section-label section-label--light"><span>WHO IT’S FOR</span><b>04</b></div><h2>Not ready to specialise.<br /><em>Ready to start.</em></h2></div>
+          <div className="fit-heading" data-reveal><div className="section-label section-label--light"><span>Who should do an enclave?</span><b>04</b></div><h2>Not ready to specialise.<br /><em>Ready to start.</em></h2></div>
           <div className="fit-points" data-reveal-group>
             <p data-reveal><span>01</span>Curious about new fields but looking for a focused way in.</p>
             <p data-reveal><span>02</span>More excited by making and testing than passive learning.</p>
