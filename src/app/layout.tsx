@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CreatED Enclaves 2027",
     description: "Explore. Build. Showcase.",
-    images: [{ url: "/images/enclaves-hero.png", width: 1776, height: 887 }],
+    images: [{ url: "/images/enclaves-hero-editorial.png", width: 1672, height: 941 }],
     type: "website",
   },
 };

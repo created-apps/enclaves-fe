@@ -1,7 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { BrochureGate } from "@/components/BrochureGate";
-import { ProjectGlyph } from "@/components/ProjectGlyph";
+import { ProjectGallery } from "@/components/ProjectGallery";
 import { cohorts, projects, siteConfig } from "@/lib/programme";
 
 const faqs = [
@@ -16,7 +15,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <Image className="hero-image" src="/images/enclaves-hero.png" alt="A collection of scientific, coding and design project objects" fill priority sizes="100vw" />
+        <Image className="hero-image" src="/images/enclaves-hero-editorial.png" alt="An illustrated collection of scientific, coding and design project ideas" fill priority sizes="100vw" />
         <div className="hero-shade" />
         <div className="shell hero-inner">
           <p className="hero-kicker"><span>SUMMER 2027</span><span>GRADES 7–11</span></p>
@@ -58,22 +57,7 @@ export default function HomePage() {
         <div className="shell">
           <div className="section-label section-label--light" data-reveal><span>CHOOSE YOUR ENCLAVE</span><b>02</b></div>
           <div className="projects-heading" data-reveal><h2>What will you<br />build this summer?</h2><p>Pick a project. Enter a new domain. Leave with a working creation and the story behind it.</p></div>
-          <div className="project-grid" data-reveal-group>
-            {projects.map((project, index) => (
-              <article className="project-card" data-reveal="scale" key={project.slug}>
-                <ProjectGlyph slug={project.slug} domain={project.domainKey} />
-                <div className="project-card-body">
-                  <div className="project-meta"><span>{project.number} / {project.domainShort}</span><span>{project.grade}</span></div>
-                  <h3>{project.title}</h3>
-                  <p className="project-tagline">{project.tagline}</p>
-                  {project.prerequisite ? <p className="project-prereq">● {project.prerequisite}</p> : null}
-                  <p>{project.summary}</p>
-                  <div className="project-card-footer"><Link href={`/enclave-projects/${project.slug}`}>Learn more<span aria-hidden="true">↗</span></Link></div>
-                </div>
-                <span className="card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              </article>
-            ))}
-          </div>
+          <ProjectGallery projects={projects} />
         </div>
       </section>
 
