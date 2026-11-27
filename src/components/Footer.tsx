@@ -1,32 +1,42 @@
-import Image from "next/image";
-import Link from "next/link";
-import { BrochureGate } from "./BrochureGate";
-import { siteConfig } from "@/lib/programme";
+import Image from 'next/image'
+import Link from 'next/link'
+import { APPLY_URL, DEADLINE, EMAIL, PHONE, PHONE_HREF, colors, nav } from '@/lib/content'
+import { BrochureButton } from './Brochure'
+import { Arrow } from './Icons'
 
-export function Footer() {
+export default function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="shell footer-grid">
-        <div className="footer-brand">
-          <Link href="/" aria-label="CreatED Enclaves home"><Image src="/images/created-logo-on-dark.png" alt="CreatED" width={160} height={66} /></Link>
-          <p>Keep exploring.<br />Keep building.</p>
+    <footer className="footer">
+      <div className="wrap">
+        <div className="footer__top">
+          <div className="footer__brand">
+            <Image src="/images/created-logo-white.png" alt="CreatED" width={1835} height={522} />
+            <p className="footer__line">Keep exploring<span className="dot">.</span><br />Keep building<span className="dot">.</span></p>
+          </div>
+          <div>
+            <h3 className="mono">Explore</h3>
+            <ul>{nav.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}</ul>
+          </div>
+          <div>
+            <h3 className="mono">Contact</h3>
+            <ul>
+              <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+              <li><a href={PHONE_HREF}>{PHONE}</a></li>
+              <li><BrochureButton className="linkbtn">Download brochure</BrochureButton></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="mono">Applications close</h3>
+            <p className="footer__date">{DEADLINE}</p>
+            <a className="btn btn--yellow btn--sm" href={APPLY_URL} target="_blank" rel="noopener noreferrer">Apply now <Arrow /></a>
+          </div>
         </div>
-        <div>
-          <h2>Explore</h2>
-          <Link href="/#programme">Programme</Link><Link href="/#projects">Projects</Link><Link href="/#cohorts">Cohorts</Link><Link href="/#faq">FAQ</Link>
-        </div>
-        <div>
-          <h2>Contact</h2>
-          <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
-          <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`}>{siteConfig.phone}</a>
-          <BrochureGate className="footer-link" url={siteConfig.brochureUrl}>Download brochure</BrochureGate>
-        </div>
-        <div className="footer-cta">
-          <p>Applications close</p><strong>10 May 2027</strong>
-          <a className="button" href={siteConfig.applyUrl} target="_blank" rel="noreferrer">Apply now</a>
+        <div className="footer__bottom mono">
+          <span>© 2027 CreatED</span>
+          <span>Online · Kit included · Grades 7–11</span>
+          <span className="dots" aria-hidden="true">{[colors.green, colors.blue, colors.yellow, colors.red].map((c) => <i key={c} style={{ '--c': c } as React.CSSProperties} />)}</span>
         </div>
       </div>
-      <div className="shell footer-bottom"><span>© 2027 CreatED</span><span>Online · Kit included · Grades 7–11</span></div>
     </footer>
-  );
+  )
 }

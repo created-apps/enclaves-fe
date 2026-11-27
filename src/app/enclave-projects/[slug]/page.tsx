@@ -1,73 +1,108 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { BrochureGate } from "@/components/BrochureGate";
-import { ProjectGlyph } from "@/components/ProjectGlyph";
-import { getProject, projects, siteConfig } from "@/lib/programme";
+import Image from 'next/image'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import { APPLY_URL, DEADLINE, colors, domainOf, projectBySlug, projects } from '@/lib/content'
+import { BrochureButton } from '@/components/Brochure'
+import { Cta } from '@/components/Sections'
+import { Arrow } from '@/components/Icons'
 
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
-}
-
-export const dynamicParams = false;
+export const dynamicParams = false
+export function generateStaticParams() { return projects.map((p) => ({ slug: p.slug })) }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const project = getProject((await params).slug);
-  return project ? { title: project.title, description: project.summary } : {};
+  const p = projectBySlug((await params).slug)
+  if (!p) return {}
+  return { title: `${p.name} · CreatED Enclaves 2027`, description: `${p.caption} ${p.summary}` }
 }
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  const project = getProject((await params).slug);
-  if (!project) notFound();
-  const related = projects.filter((item) => item.slug !== project.slug && item.domainKey === project.domainKey).slice(0, 1);
+const DAY_COLORS = [colors.green, colors.blue, colors.yellow, colors.paper2]
 
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const p = projectBySlug((await params).slug)
+  if (!p) notFound()
+  const d = domainOf(p.domain)
+  const next = projectBySlug(p.next)!
   return (
     <>
-      <section className={`project-hero tone-${project.domainKey}`}>
-        <div className="shell project-hero-grid">
-          <div className="project-hero-copy">
-            <Link className="back-link" href="/#projects">← All Enclaves</Link>
-            <p className="project-domain">{project.number} / {project.domain}</p>
-            <h1>{project.title}</h1>
-            <p className="project-hero-tagline">{project.tagline}</p>
-            {project.prerequisite ? <p className="project-prereq project-prereq--hero">● {project.prerequisite}</p> : null}
-            <div className="project-hero-actions"><a className="button button--dark" href={siteConfig.applyUrl} target="_blank" rel="noreferrer">Apply for this Enclave</a><BrochureGate className="button button--outline-dark" url={siteConfig.brochureUrl}>Get brochure</BrochureGate></div>
+      <section className="pd-top">
+        <div className="wrap">
+          <Link className="back mono" href="/#projects"><Arrow />All Enclaves</Link>
+          <div className="pd-hero">
+            <div data-reveal>
+              <span className="pd-domain mono" style={{ '--c': d.color, '--fg': d.fg } as React.CSSProperties}><span className="num-badge">{d.n}</span>{d.name}</span>
+              <h1>{p.name}</h1>
+              <p className="pd-cap">{p.caption}</p>
+              {p.python && <span className="prereq">Python prerequisite</span>}
+              <div className="pd-actions">
+                <a className="btn" href={APPLY_URL} target="_blank" rel="noopener noreferrer">Apply for this Enclave <Arrow /></a>
+                <BrochureButton>Get brochure</BrochureButton>
+              </div>
+            </div>
+            <div className="pd-art" data-reveal style={{ '--d': '120ms' } as React.CSSProperties}>
+              <Image src={p.img} alt={p.alt} width={1000} height={1000} priority sizes="(max-width: 860px) 100vw, 45vw" />
+            </div>
           </div>
-          <ProjectGlyph slug={project.slug} domain={project.domainKey} eager />
+          <dl className="facts" data-reveal>
+            <div><dt className="mono">Format</dt><dd>Online · 5 days</dd></div>
+            <div><dt className="mono">Level</dt><dd>{p.level}</dd></div>
+            <div><dt className="mono">Fees</dt><dd>{p.fee}</dd></div>
+            <div><dt className="mono">Cohorts</dt><dd>June–July 2027</dd></div>
+          </dl>
         </div>
       </section>
 
-      <section className="project-facts">
-        <div className="shell facts-grid" data-reveal-group>
-          <div data-reveal><span>FORMAT</span><strong>Online · 5 days</strong></div>
-          <div data-reveal><span>LEVEL</span><strong>{project.grade}</strong></div>
-          <div data-reveal><span>FEES</span><strong>{project.fee}</strong></div>
-          <div data-reveal><span>COHORTS</span><strong>June–July 2027</strong></div>
+      <section className="section">
+        <div className="wrap pd-challenge">
+          <div data-reveal>
+            <div className="shead__kicker"><span className="num-badge">01</span><span className="mono">The challenge</span></div>
+            <h2>Build with a<br />reason<span className="dot">.</span></h2>
+          </div>
+          <div data-reveal style={{ '--d': '120ms' } as React.CSSProperties}>
+            <p className="lead">{p.challenge}</p>
+            <div className="outcome">
+              <span className="mono">Your outcome</span>
+              <p>{p.outcome}</p>
+            </div>
+            {p.python && <p style={{ marginTop: 16 }}><span className="prereq">Python prerequisite</span></p>}
+          </div>
         </div>
       </section>
 
-      <section className="project-story section">
-        <div className="shell project-story-grid">
-          <div data-reveal><span className="kicker">THE CHALLENGE</span><h2>Build with a<br />reason.</h2></div>
-          <div className="story-copy" data-reveal><p>{project.description}</p><h3>Your outcome</h3><p>{project.outcome}</p>{project.prerequisite ? <p className="prerequisite">● {project.prerequisite}</p> : null}</div>
-          <aside data-reveal="scale"><span className="kicker">YOU’LL EXPLORE</span>{project.explore.map((item, index) => <p key={item}><b>{String(index + 1).padStart(2, "0")}</b>{item}</p>)}</aside>
+      <section className="section section--tint">
+        <div className="wrap">
+          <div className="shead__kicker" data-reveal><span className="num-badge">02</span><span className="mono">You’ll explore</span></div>
+          <ul className="explore" data-reveal>
+            {p.explore.map((e, i) => <li key={e}><b>{String(i + 1).padStart(2, '0')}</b><span>{e}</span></li>)}
+          </ul>
         </div>
       </section>
 
-      <section className="journey-section section">
-        <div className="shell">
-          <div className="journey-heading" data-reveal><span className="kicker">YOUR FIVE-DAY JOURNEY</span><h2>From first question<br />to final showcase.</h2></div>
-          <div className="journey-grid" data-reveal-group>{project.journey.map((step, index) => <article data-reveal="scale" key={step.day}><span>{step.day}</span><i>{String(index + 1).padStart(2, "0")}</i><h3>{step.title}</h3><p>{step.copy}</p></article>)}</div>
+      <section className="section">
+        <div className="wrap">
+          <header className="shead" data-reveal>
+            <div>
+              <div className="shead__kicker"><span className="num-badge">03</span><span className="mono">Your five-day journey</span></div>
+              <h2><span style={{ display: 'block' }}>From first question</span><span style={{ display: 'block' }}>to final showcase<span className="dot">.</span></span></h2>
+            </div>
+          </header>
+          <ol className="journey" data-reveal style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {p.journey.map((j, i) => (
+              <li key={j.day} className={`jday${i === 4 ? ' jday--fri' : ''}`} style={{ '--c': DAY_COLORS[i], '--i': i } as React.CSSProperties}>
+                <div className="jday__head"><span>{j.day}</span><span>{String(i + 1).padStart(2, '0')}</span></div>
+                <div className="jday__body"><h3>{j.title}</h3><p>{j.body}</p></div>
+              </li>
+            ))}
+          </ol>
+          <div className="next" data-reveal>
+            <span className="mono">Or explore</span>
+            <Link href={`/enclave-projects/${next.slug}`}>{next.name}<Arrow /></Link>
+          </div>
         </div>
       </section>
 
-      <section className="project-next">
-        <div className="shell project-next-grid" data-reveal-group>
-          <div data-reveal><span className="kicker">READY WHEN YOU ARE</span><h2>Make your<br />summer count.</h2><p>Applications close 10 May 2027.</p></div>
-          <a className="button" data-reveal href={siteConfig.applyUrl} target="_blank" rel="noreferrer">Apply for {project.title}</a>
-          {related.map((item) => <Link className="related-card" data-reveal="scale" href={`/enclave-projects/${item.slug}`} key={item.slug}><span>OR EXPLORE</span><strong>{item.title}</strong><i>↗</i></Link>)}
-        </div>
-      </section>
+      <Cta kicker="Ready when you are" title={['Make your', 'summer count.']} applyLabel={`Apply for ${p.name}`} brochureLabel="Get brochure"
+        note={<p className="mono" style={{ margin: '18px 0 0' }}>Applications close {DEADLINE}.</p>} />
     </>
-  );
+  )
 }
